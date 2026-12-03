@@ -1,9 +1,11 @@
+
 """Представления API для публикаций, групп и комментариев."""
 
 from rest_framework import viewsets
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
 
-from posts.models import Comment, Group, Post
+from posts.models import Group, Post
+from .permissions import IsAuthorOrReadOnly
 from .serializers import (
     CommentSerializer,
     GroupSerializer,
@@ -16,26 +18,11 @@ class PostViewSet(viewsets.ModelViewSet):
 
     queryset = Post.objects.all()
     serializer_class = PostSerializer
+    permission_classes = (IsAuthenticated, IsAuthorOrReadOnly)
 
     def perform_create(self, serializer):
         """Назначает автора новой публикации."""
         serializer.save(author=self.request.user)
-
-    def perform_update(self, serializer):
-        """Разрешает изменять только собственные публикации."""
-        if serializer.instance.author != self.request.user:
-            raise PermissionDenied(
-                'Изменение чужого контента запрещено!'
-            )
-        serializer.save()
-
-    def perform_destroy(self, instance):
-        """Разрешает удалять только собственные публикации."""
-        if instance.author != self.request.user:
-            raise PermissionDenied(
-                'Удаление чужого контента запрещено!'
-            )
-        instance.delete()
 
 
 class GroupViewSet(viewsets.ReadOnlyModelViewSet):
@@ -43,34 +30,26 @@ class GroupViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = Group.objects.all()
     serializer_class = GroupSerializer
+    permission_classes = (IsAuthenticated,)
 
 
 class CommentViewSet(viewsets.ModelViewSet):
     """ViewSet для работы с комментариями."""
 
     serializer_class = CommentSerializer
+    permission_classes = (IsAuthenticated, IsAuthorOrReadOnly)
+
+    def get_post(self):
+        """Возвращает публикацию по идентификатору из URL."""
+        return Post.objects.get(pk=self.kwargs['post_id'])
 
     def get_queryset(self):
         """Возвращает комментарии выбранной публикации."""
-        return Comment.objects.filter(post_id=self.kwargs['post_id'])
+        return self.get_post().comments.all()
 
     def perform_create(self, serializer):
         """Создаёт комментарий от имени текущего пользователя."""
-        post = Post.objects.get(pk=self.kwargs['post_id'])
-        serializer.save(author=self.request.user, post=post)
-
-    def perform_update(self, serializer):
-        """Разрешает изменять только собственные комментарии."""
-        if serializer.instance.author != self.request.user:
-            raise PermissionDenied(
-                'Изменение чужого комментария запрещено!'
-            )
-        serializer.save()
-
-    def perform_destroy(self, instance):
-        """Разрешает удалять только собственные комментарии."""
-        if instance.author != self.request.user:
-            raise PermissionDenied(
-                'Удаление чужого комментария запрещено!'
-            )
-        instance.delete()
+        serializer.save(
+            author=self.request.user,
+            post=self.get_post(),
+        )

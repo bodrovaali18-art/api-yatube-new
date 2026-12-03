@@ -1,1 +1,0 @@
-"""URL configuration for posts."""

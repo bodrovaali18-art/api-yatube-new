@@ -8,7 +8,10 @@ from posts.models import Comment, Group, Post
 class PostSerializer(serializers.ModelSerializer):
     """Сериализатор публикаций."""
 
-    author = serializers.ReadOnlyField(source='author.username')
+    author = serializers.SlugRelatedField(
+        read_only=True,
+        slug_field='username'
+    )
 
     class Meta:
         """Настройки сериализатора публикаций."""
@@ -32,7 +35,10 @@ class GroupSerializer(serializers.ModelSerializer):
 class CommentSerializer(serializers.ModelSerializer):
     """Сериализатор комментариев."""
 
-    author = serializers.ReadOnlyField(source='author.username')
+    author = serializers.SlugRelatedField(
+        read_only=True,
+        slug_field='username'
+    )
 
     class Meta:
         """Настройки сериализатора комментариев."""
