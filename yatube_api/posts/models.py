@@ -1,3 +1,5 @@
+"""Models for posts application."""
+
 from django.contrib.auth import get_user_model
 from django.db import models
 
@@ -5,15 +7,20 @@ User = get_user_model()
 
 
 class Group(models.Model):
+    """Model representing a post group."""
+
     title = models.CharField(max_length=200)
     slug = models.SlugField(unique=True)
     description = models.TextField()
 
     def __str__(self):
+        """Return the group title."""
         return self.title
 
 
 class Post(models.Model):
+    """Model representing a post."""
+
     text = models.TextField()
     pub_date = models.DateTimeField(
         'Дата публикации', auto_now_add=True
@@ -23,17 +30,20 @@ class Post(models.Model):
     )
     image = models.ImageField(
         upload_to='posts/', null=True, blank=True
-    )  # поле для картинки
+    )
     group = models.ForeignKey(
         Group, on_delete=models.SET_NULL,
         related_name='posts', blank=True, null=True
     )
 
     def __str__(self):
+        """Return the post text."""
         return self.text
 
 
 class Comment(models.Model):
+    """Model representing a comment."""
+
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='comments'
     )

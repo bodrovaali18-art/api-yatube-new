@@ -1,4 +1,1 @@
-from django.urls import path
-
-urlpatterns = [
-]
+"""URL configuration for posts."""

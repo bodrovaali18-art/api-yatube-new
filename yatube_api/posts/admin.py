@@ -1,15 +1,27 @@
+"""Admin configuration for posts."""
+
 from django.contrib import admin
 
 from .models import Comment, Group, Post
 
 
+@admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ('pk', 'text', 'pub_date', 'author')
+    """Post administration."""
+
+    list_display = ('id', 'text', 'author', 'pub_date')
     search_fields = ('text',)
-    list_filter = ('pub_date',)
-    empty_value_display = '-пусто-'
 
 
-admin.site.register(Post, PostAdmin)
-admin.site.register(Group)
-admin.site.register(Comment)
+@admin.register(Group)
+class GroupAdmin(admin.ModelAdmin):
+    """Group administration."""
+
+    list_display = ('id', 'title', 'slug')
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    """Comment administration."""
+
+    list_display = ('id', 'author', 'post', 'created')
